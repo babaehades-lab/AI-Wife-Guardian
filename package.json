@@ -2,6 +2,7 @@
 "name": "ai-wife-guardian",
 "version": "1.0.0",
 "private": true,
+"type": "module",
 "description": "AI Wife & Guardian - Persian AI Companion",
 "scripts": {
 "start": "vite --host 0.0.0.0",
@@ -9,10 +10,10 @@
 "dev": "vite --host 0.0.0.0"
 },
 "dependencies": {
+"@vitejs/plugin-react": "^4.3.4",
 "react": "^18.3.1",
 "react-dom": "^18.3.1",
 "vite": "^5.4.10",
 "lucide-react": "^0.468.0"
-},
-"devDependencies": {}
+}
 }
