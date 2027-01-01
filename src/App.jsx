@@ -144,6 +144,39 @@ return (
 );
 }
 
+function DualCalendar() {
+const [date, setDate] = useState(new Date());
+
+useEffect(() => {
+const timer = setInterval(() => {
+setDate(new Date());
+}, 60000);
+
+return () => clearInterval(timer);
+
+}, []);
+
+const persianDate = new Intl.DateTimeFormat('fa-IR', {
+weekday: 'long',
+year: 'numeric',
+month: 'long',
+day: 'numeric'
+}).format(date);
+
+const gregorianDate = new Intl.DateTimeFormat('en-GB', {
+year: 'numeric',
+month: 'long',
+day: 'numeric'
+}).format(date);
+
+return (
+<section className="panel calendar-card">
+<h3>امروز در دنیای ما</h3>
+<p>☀️ {persianDate}</p>
+<p>Gregorian: {gregorianDate}</p>
+</section>
+);
+}
 export default function App() {
 const [active, setActive] = useState('home');
 const [messages, setMessages] = useState([]);
