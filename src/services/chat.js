@@ -1,34 +1,75 @@
 import { LocalStorage } from './storage.js';
 
 const HISTORY_KEY = 'conversation-history';
+const MAX_HISTORY = 500;
 
 export const ChatService = {
-getHistory() {
-return LocalStorage.load(HISTORY_KEY, []);
-},
 
-saveMessage(role, content) {
-const history = this.getHistory();
+  // دریافت تاریخچه مکالمات
+  getHistory() {
+    const history = LocalStorage.load(HISTORY_KEY, []);
 
-const message = {
-  id: Date.now(),
-  role,
-  content,
-  timestamp: new Date().toISOString()
-};
+    return Array.isArray(history) ? history : [];
+  },
 
-history.push(message);
-LocalStorage.save(HISTORY_KEY, history);
+  // ذخیره پیام جدید
+  saveMessage(role, content) {
 
-return message;
+    if (typeof content !== 'string' || !content.trim()) {
+      throw new Error('متن پیام معتبر نیست.');
+    }
 
-},
+    if (!['user', 'assistant'].includes(role)) {
+      throw new Error('نوع پیام معتبر نیست.');
+    }
 
-clearHistory() {
-LocalStorage.remove(HISTORY_KEY);
-},
+    const history = this.getHistory();
 
-getLastMessages(limit = 50) {
-return this.getHistory().slice(-limit);
-}
+    const message = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+      role,
+      content: content.trim(),
+      timestamp: new Date().toISOString()
+    };
+
+    history.push(message);
+
+    // محدود کردن تعداد پیام‌های ذخیره‌شده
+    const updatedHistory = history.slice(-MAX_HISTORY);
+
+    LocalStorage.save(HISTORY_KEY, updatedHistory);
+
+    return message;
+  },
+
+  // پاک کردن تاریخچه
+  clearHistory() {
+    LocalStorage.remove(HISTORY_KEY);
+  },
+
+  // دریافت آخرین پیام‌ها
+  getLastMessages(limit = 50) {
+
+    const safeLimit = Math.max(
+      0,
+      Math.min(500, Number(limit) || 0)
+    );
+
+    return this.getHistory().slice(-safeLimit);
+  },
+
+  // دریافت تعداد پیام‌ها
+  getMessageCount() {
+    return this.getHistory().length;
+  },
+
+  // دریافت آخرین پیام
+  getLastMessage() {
+    const history = this.getHistory();
+
+    return history.length
+      ? history[history.length - 1]
+      : null;
+  }
+
 };
